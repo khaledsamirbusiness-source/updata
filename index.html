@@ -374,10 +374,13 @@ $('uLast').onclick=()=>{let c=0;const d=$('uDate').value;
     recalc(s)});
   if(c)dirty=true;toast(c?'تمت التعبئة، عدّل ما تغيّر ثم احفظ':'لا توجد قيم سابقة')};
 const guard=()=>!dirty||confirm('لديك تعديلات لم تُحفظ. هل تريد تجاهلها؟');
-$('bAdd').onclick=()=>{const n=LS.get('fm.name','');$('uDate').value=today();
+// اليوم التالي لآخر يوم مُحدَّث في بنود هذا المهندس
+const nextDay=e=>{const l=e&&S.updates.filter(u=>mine(e).some(s=>s.id===u.section&&filled(s,u))).map(u=>u.date).sort().pop();return l?shift(l,1):today()};
+$('bAdd').onclick=()=>{const n=LS.get('fm.name','');$('uDate').value=nextDay(eng(n));
   $('uName').innerHTML='<option value="">اختر الاسم</option>'+S.settings.engineers.map(e=>`<option ${e.name===n?'selected':''}>${esc(e.name)}</option>`).join('');drawForm();$('dUpd').showModal()};
 ['uDate','uName'].forEach(i=>$(i).onchange=async()=>{
   if(!guard()){$(i).value=$(i).dataset.v;syncName();return}
+  if(i==='uName')$('uDate').value=nextDay(eng($(i).value));
   dirty=false;const d=$('uDate').value;if(okDate(d)&&d<S.from)try{await load(d)}catch(e){toast(e.message,true)}
   drawForm()});
 $('fUpd').onsubmit=async ev=>{
