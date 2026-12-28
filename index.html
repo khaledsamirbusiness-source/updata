@@ -28,7 +28,7 @@ header::before{content:"";position:absolute;left:0;top:0;width:clamp(190px,27vw,
 header .ttl{position:relative;padding:32px 0 74px;padding-left:230px}
 h1{font-size:30px;font-weight:800;line-height:1.3}
 header p{color:#CFE5D8;font-size:18px;font-weight:500;margin-top:2px}
-.sp{flex:1}
+.sp{flex:1}.sync{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-inline-start:6px}.sync:empty{display:none}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#2C995F}.sync.busy::before{background:#D79A2B;animation:pulse 1s infinite alternate}.sync.bad{color:var(--red)}.sync.bad::before{background:var(--red)}@keyframes pulse{to{opacity:.25}}
 .btn{border:1px solid var(--line);border-radius:10px;padding:8px 18px;min-height:44px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff}
 .btn:hover{background:var(--soft)}
 .btn.pri{background:var(--green);border-color:var(--green);color:#fff}.btn.pri:hover{background:#185c39}
@@ -124,12 +124,14 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gree
     <input type="date" id="date" aria-label="تاريخ التقرير">
     <button class="btn sq" id="next" aria-label="اليوم التالي" title="اليوم التالي"><svg class="i"><use href="#i-left"/></svg></button>
     <button class="last" id="last">آخر يوم تم تحديثه:<b id="lastTxt">…</b></button>
+    <span class="sync" id="sync" role="status"></span>
     <div class="sp"></div>
     <button class="btn pri" id="bAdd"><svg class="i"><use href="#i-plus"/></svg>إضافة تحديث</button>
     <button class="btn nav" id="bExport"><svg class="i"><use href="#i-down"/></svg>تصدير باوربوينت</button>
     <button class="btn sq" id="bSettings" aria-label="الإعدادات" title="الإعدادات"><svg class="i"><use href="#i-lock"/></svg></button>
   </div>
   <div class="msg" id="demo" hidden>وضع تجريبي: التحديثات محفوظة على هذا الجهاز فقط إلى أن تربط الصفحة بقاعدة البيانات.</div>
+  <div class="msg" id="unsaved" hidden><span id="unsavedText"></span><button class="btn sm" id="bResend">إعادة المحاولة الآن</button><button class="btn sm" id="bDrop">تجاهل</button></div>
   <div class="msg" id="offline" hidden><span id="offText"></span><button class="btn sm" id="bRetry">إعادة المحاولة</button></div>
   <div id="view"><p class="empty">جارٍ تحميل البيانات…</p></div>
 </main>
@@ -227,12 +229,18 @@ const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 /* ---------- البيانات ---------- */
 const S={settings:DEFAULTS,updates:[],last:'',from:'',date:today(),hasAdmin:false};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
-async function call(action,body={}){
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function send(action,body){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
+  try{return await(await fetch(API,{method:'POST',signal:c.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,...body})})).json()}
+  catch{const e=new Error('تعذّر الاتصال بخادم Google مؤقتًا');e.net=true;throw e}
+  finally{clearTimeout(t)}
+}
+async function call(action,body={}){ // يعيد المحاولة تلقائيًا عند التعثر اللحظي
   if(!API)return localCall(action,body);
   let r;
-  try{r=await(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,code:LS.get('fm.code',''),...body})})).json()}
-  catch{throw new Error('تعذّر الاتصال بقاعدة البيانات. تأكد من الإنترنت ومن الرابط في config.js.')}
-  if(!r.ok){const e=new Error(r.error||'حدث خطأ غير معروف');e.kind=r.kind;throw e}
+  for(let i=0;;i++)try{r=await send(action,body);break}catch(e){if(action==='setAdmin'||i===2)throw e;await wait([800,2500][i])}
+  if(!r.ok)throw new Error(r.error||'حدث خطأ غير معروف');
   return r;
 }
 async function localCall(action,b){ // الوضع التجريبي
@@ -246,20 +254,53 @@ async function localCall(action,b){ // الوضع التجريبي
   if(action!=='load'&&action!=='admin')LS.set('fm.db2',db);
   return {settings:db.settings,updates:db.updates,hasAdmin:!!db.admin,last:db.updates.map(u=>u.date).sort().pop()||''};
 }
-function absorb(r,from){Object.assign(S,{settings:r.settings,updates:r.updates,last:r.last,hasAdmin:r.hasAdmin});if(from)S.from=from}
+/* الحفظ فوري على الشاشة، ثم يُرسل في الخلفية من قائمة انتظار تبقى محفوظة على الجهاز حتى تصل */
+let queue=LS.get('fm.queue',[]),base=[],serverLast='',epoch=0,sending=false;
+const saveQueue=()=>{try{LS.set('fm.queue',queue)}catch{}};
+const stamp=(date,id)=>base.find(u=>u.date===date&&u.section===id)?.at||'';
+function overlay(){
+  let u=base;for(const j of queue)for(const it of j.items){u=u.filter(x=>x.date!==j.date||x.section!==it.section);if(it.data)u=[...u,{date:j.date,section:it.section,engineer:j.engineer,at:'',data:it.data}]}
+  S.updates=u;S.last=[serverLast,...queue.filter(j=>j.items.some(i=>i.data)).map(j=>j.date)].sort().pop()||'';
+}
+function absorb(r,from){
+  S.settings=r.settings;S.hasAdmin=r.hasAdmin;base=r.updates;serverLast=r.last;if(from)S.from=from;overlay();
+  if(API)try{LS.set('fm.cache',{settings:r.settings,hasAdmin:r.hasAdmin,updates:r.updates,last:r.last,from:S.from})}catch{}
+}
 async function load(anchor){
   let from=shift(anchor&&anchor<today()?anchor:today(),-45);if(S.from&&S.from<from)from=S.from;
-  absorb(await call('load',{from}),from);
+  const e=epoch,r=await call('load',{from});if(e===epoch)absorb(r,from); // نتيجة قديمة وصلت بعد حفظ أحدث: تُتجاهل
+}
+const pending=(date,id)=>queue.some(j=>j.date===date&&j.items.some(i=>i.section===id));
+function syncState(t,cls){$('sync').textContent=t;$('sync').className='sync '+cls}
+function syncBar(){const j=queue.find(j=>j.error);$('unsaved').hidden=!j;if(!j)return;
+  $('unsavedText').textContent=j.fatal?`لم يُحفظ تحديث ${j.engineer} ليوم ${longDate(j.date)}: ${j.error}`:'آخر تحديث محفوظ على هذا الجهاز ولم يصل إلى قاعدة البيانات بعد. ستُعاد المحاولة تلقائيًا.';$('bDrop').hidden=!j.fatal}
+async function flush(){
+  if(sending)return;sending=true;
+  try{
+    while(queue.length&&!queue[0].fatal){
+      const j=queue[0],from=S.from&&S.from<j.date?S.from:j.date;
+      if(j.tried){ // محاولة سابقة لم يصل ردها: إن تغيّر البند بعدها فقد وصلت أو يوجد أحدث منها
+        const n=j.items.length;j.items=j.items.filter(i=>stamp(j.date,i.section)===i.seen);
+        if(j.items.length<n)overlay();if(!j.items.length){queue.shift();saveQueue();overlay();continue}
+      }
+      j.tried=true;saveQueue();syncState('جارٍ الحفظ…','busy');
+      try{
+        const r=await call('save',{date:j.date,engineer:j.engineer,items:j.items.map(({section,data})=>({section,data})),from});
+        epoch++;queue.shift();absorb(r,from);
+        queue.forEach(q=>{if(q.date===j.date)q.items.forEach(i=>{if(j.items.some(x=>x.section===i.section))i.seen=stamp(q.date,i.section)})});saveQueue();
+        if(!queue.length)toast('تم حفظ التحديث');
+      }catch(e){j.error=e.message;j.fatal=!e.net&&/حدّث الصفحة|غير صحيح|أطول من/.test(e.message);saveQueue();break}
+    }
+  }finally{sending=false;queue.length?syncState('لم يُحفظ بعد','bad'):syncState('محدّث','ok');syncBar();render()}
 }
 const ready=v=>['bAdd','bExport','bSettings'].forEach(i=>$(i).disabled=!v);
-async function start(){await load();if(S.last){S.date=S.last;if(S.last<S.from)await load(S.last)}$('offline').hidden=true;ready(true);render()}
-function problem(e){
-  $('offText').textContent=e.kind==='code'?'يلزم رمز الدخول لعرض التقرير.':e.message;$('offline').hidden=false;
-  if(e.kind==='code')ask({title:'رمز الدخول',label:'أدخل الرمز الذي استلمته من مدير الصفحة',go:'دخول'},async v=>{LS.set('fm.code',v);await start()});
+async function start(){ // إذا كان المعروض هو آخر يوم، ينتقل تلقائيًا لليوم الأحدث
+  const follow=!S.from||S.date===S.last;if(!sending)syncState('جارٍ التحديث…','busy');
+  await load();if(follow&&S.last){S.date=S.last;if(S.last<S.from)await load(S.last)}
+  $('offline').hidden=true;ready(true);render();if(!sending)await flush();
 }
-async function poll(anchor){ // إذا كان المعروض هو آخر يوم، ينتقل تلقائيًا لليوم الأحدث
-  try{const follow=!anchor&&S.date===S.last;await load(anchor);if(follow&&S.last)S.date=S.last;$('offline').hidden=true;render()}catch(e){problem(e)}
-}
+function problem(e){syncState('غير متصل','bad');$('offText').textContent=e.message+(S.from?'. المعروض آخر نسخة محفوظة على جهازك.':'. تأكد من الإنترنت ثم أعد المحاولة.');$('offline').hidden=false}
+const poll=anchor=>(anchor?load(anchor).then(render):start()).catch(problem);
 const rec=(date,id)=>S.updates.find(u=>u.date===date&&u.section===id);
 const filled=(s,u)=>!!u&&inputs(s).some(k=>u.data[k]);
 const prev=(date,s)=>S.updates.filter(u=>u.date<date&&u.section===s.id&&filled(s,u)).sort((a,b)=>a.date<b.date?1:-1)[0];
@@ -277,7 +318,7 @@ function render(){
      <div class="kpi"><span>${s.main}</span><strong>${esc(show(s,'main',v.main))}</strong></div>
      ${s.text?'<div class="prog no"></div>':`<div class="prog"><i style="width:${isNum(v.main)?Math.min(100,v.main):0}%"></i></div>`}
      <dl>${s.rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(show(s,k,v[k]))}</dd></div>`).join('')}</dl>
-     <div class="st">${on?'تم التحديث':'لم يتم التحديث'}${who?' · '+esc(who):''}</div></article>`}).join('')+'</div>'
+     <div class="st">${pending(S.date,s.id)?'جارٍ الحفظ':on?'تم التحديث':'لم يتم التحديث'}${who?' · '+esc(who):''}</div></article>`}).join('')+'</div>'
   +`<div class="tw"><table><thead><tr><th scope="col">البند</th>${COLS.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${
     notes.length?notes.map(n=>`<tr><td>${n.name}</td>${COLS.map(([k,l])=>`<td data-l="${l}">${esc(n[k])}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="4" class="none">لا توجد ملاحظات لهذا اليوم</td></tr>'}</tbody></table></div>`;
 }
@@ -295,13 +336,13 @@ const noteRow=(n={})=>`<div class="nr">${COLS.map(([k,l])=>`<label class="f">${l
 const face=e=>`<span class="av">${esc(e.name[0])}</span><span class="who">${esc(e.name)}<small>${mine(e).map(s=>s.short).join('، ')||'لا توجد بنود'}</small></span>`;
 function syncName(){const n=$('uName').value,e=eng(n);
   $('pName').innerHTML=(e?face(e):'<span class="who">اختر الاسم</span>')+icon('chev');
-  $('lName').innerHTML=S.settings.engineers.map((x,i)=>`<button type="button" role="option" data-n="${i}" aria-selected="${x.name===n}">${face(x)}</button>`).join('')||'<p class="empty">أضف المهندسين من الإعدادات</p>'}
+  $('lName').innerHTML=S.settings.engineers.map((x,i)=>`<button type="button" role="option" data-n="${esc(x.name)}" aria-selected="${x.name===n}">${face(x)}</button>`).join('')||'<p class="empty">أضف المهندسين من الإعدادات</p>'}
 function placeName(){
   const r=$('pName').getBoundingClientRect(),st=$('lName').style,below=innerHeight-r.bottom-16,up=below<220&&r.top>below;
   st.left=r.left+'px';st.width=r.width+'px';st.top=up?'auto':r.bottom+6+'px';st.bottom=up?innerHeight-r.top+6+'px':'auto';st.maxHeight=(up?r.top-16:below)+'px'}
 $('lName').addEventListener('beforetoggle',ev=>{if(ev.newState==='open')placeName()});
 $('lName').addEventListener('toggle',ev=>{if(ev.newState==='open')($('lName').querySelector('[aria-selected=true]')||$('lName').querySelector('button'))?.focus()});
-$('lName').onclick=ev=>{const b=ev.target.closest('[data-n]');if(!b)return;const n=S.settings.engineers[b.dataset.n].name;$('lName').hidePopover();$('pName').focus();if(n!==$('uName').value){$('uName').value=n;$('uName').dispatchEvent(new Event('change'))}};
+$('lName').onclick=ev=>{const b=ev.target.closest('[data-n]');if(!b)return;const n=b.dataset.n;$('lName').hidePopover();$('pName').focus();if(n!==$('uName').value){$('uName').value=n;$('uName').dispatchEvent(new Event('change'))}};
 $('lName').onkeydown=ev=>{const o=[...$('lName').querySelectorAll('button')],i=o.indexOf(document.activeElement),t={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:o.length-1}[ev.key];if(t===undefined)return;ev.preventDefault();o[(t+o.length)%o.length]?.focus()};
 const follow=()=>{if($('lName').matches(':popover-open'))placeName()};$('dUpd').querySelector('.db').addEventListener('scroll',follow);addEventListener('resize',follow);
 function drawForm(){
@@ -351,9 +392,8 @@ $('fUpd').onsubmit=async ev=>{
   if(bad){$('uErr').textContent='اكتب أرقامًا فقط في الخانة المظللة بالأحمر';bad.focus();return}
   if(!items.length){$('uErr').textContent='عبّئ بندًا واحدًا على الأقل';return}
   if(d>shift(today(),7)&&!confirm(`التاريخ المختار ${longDate(d)} بعيد في المستقبل. هل هو صحيح؟`))return;
-  const b=$('uSave');b.disabled=true;b.textContent='جارٍ الحفظ…';
-  try{const from=S.from&&S.from<d?S.from:d;absorb(await call('save',{date:d,engineer:n,items,from}),from);LS.set('fm.name',n);dirty=false;$('dUpd').close();S.date=d;render();scrollTo(0,0);toast('تم حفظ التحديث')}
-  catch(x){$('uErr').textContent=x.message}finally{b.disabled=false;b.textContent='حفظ التحديث'}
+  queue.push({date:d,engineer:n,items:items.map(i=>({...i,seen:stamp(d,i.section)}))});saveQueue();overlay();
+  LS.set('fm.name',n);dirty=false;$('dUpd').close();S.date=d;render();scrollTo(0,0);flush();
 };
 
 /* ---------- كلمة المرور والإعدادات ---------- */
@@ -450,13 +490,17 @@ async function doExport(){
 document.querySelectorAll('dialog').forEach(d=>{const work=d.id==='dUpd'||d.id==='dSet';
   d.querySelector('[data-close]').onclick=()=>{if(work){if(!guard())return;dirty=false}d.close()};
   if(work)d.addEventListener('cancel',e=>{if(!guard())e.preventDefault();else dirty=false})});
-addEventListener('beforeunload',e=>{if(dirty)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(dirty||(queue.length&&!queue[0].error))e.preventDefault()});
 $('date').onchange=e=>goDate(e.target.value);
 $('prev').onclick=()=>goDate(shift(S.date,-1));$('next').onclick=()=>goDate(shift(S.date,1));
 $('last').onclick=()=>S.last&&goDate(S.last);
-const boot=()=>start().catch(problem);
-$('bRetry').onclick=boot;$('demo').hidden=!!API;ready(false);boot();
-if(API)setInterval(()=>{if(!document.hidden&&S.from&&!document.querySelector('dialog[open]'))poll()},60000);
+$('bRetry').onclick=$('bResend').onclick=()=>poll();
+$('bDrop').onclick=()=>{if(confirm('سيُحذف هذا التحديث غير المحفوظ. هل أنت متأكد؟')){queue=queue.filter(j=>!j.fatal);saveQueue();overlay();syncBar();render();poll()}};
+$('demo').hidden=!!API;ready(false);
+const cached=API&&LS.get('fm.cache',null); // عرض فوري لآخر نسخة، ثم التحديث في الخلفية
+if(cached){base=cached.updates;serverLast=cached.last;S.settings=cached.settings;S.hasAdmin=cached.hasAdmin;S.from=cached.from;overlay();if(S.last)S.date=S.last;ready(true);render()}
+poll();addEventListener('online',()=>poll());
+if(API)setInterval(()=>{if(!document.hidden&&!sending&&!document.querySelector('dialog[open]'))poll()},60000);
 </script>
 </body>
 </html>
