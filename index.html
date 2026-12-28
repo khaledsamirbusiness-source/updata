@@ -7,6 +7,8 @@
 <title>التحديث اليومي لسير العملية التعليمية وأعمال قطاع العمليات</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMxQjM2NUQiLz48cGF0aCBkPSJNMjEgOXY5TTM5IDl2OSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxyZWN0IHg9IjEwIiB5PSIxNCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjM2IiByeD0iNyIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xMCAyNXYtNGE3IDcgMCAwIDEgNy03aDI2YTcgNyAwIDAgMSA3IDd2NHoiIGZpbGw9IiM5M0I4OUQiLz48Y2lyY2xlIGN4PSI0NCIgY3k9IjQ0IiByPSIxNiIgZmlsbD0iIzJDOTk1RiIgc3Ryb2tlPSIjMUIzNjVEIiBzdHJva2Utd2lkdGg9IjMiLz48cGF0aCBkPSJNNTEuNTAwIDQ0YTcuNTAwIDcuNTAwIDAgMSAxLTIuNDAwLTUuNTAwTTUwIDMzLjUwMHY1LjUwMGgtNS41MDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIzLjQwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PC9zdmc+">
 <meta name="theme-color" content="#1B365D">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
@@ -28,7 +30,7 @@ header::before{content:"";position:absolute;left:0;top:0;width:clamp(190px,27vw,
 header .ttl{position:relative;padding:32px 0 74px;padding-left:230px}
 h1{font-size:25px;font-weight:800;line-height:1.3}
 header p{color:#CFE5D8;font-size:18px;font-weight:500;margin-top:2px}
-.sp{flex:1}.sync{font-size:14px;color:var(--mute);display:flex;align-items:center;gap:6px;margin-inline-start:6px}.sync:empty{display:none}.sync::before{content:"";width:8px;height:8px;border-radius:50%;background:#2C995F}.sync.busy::before{background:#D79A2B;animation:pulse 1s infinite alternate}.sync.bad{color:var(--red)}.sync.bad::before{background:var(--red)}@keyframes pulse{to{opacity:.25}}
+.sp{flex:1}
 .btn{border:1px solid var(--line);border-radius:10px;padding:8px 18px;min-height:44px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#fff}
 .btn:hover{background:var(--soft)}
 .btn.pri{background:var(--green);border-color:var(--green);color:#fff}.btn.pri:hover{background:#185c39}
@@ -48,8 +50,7 @@ input,textarea,select{background:#fff;border:1px solid #BECADA;border-radius:10p
 .ch{display:flex;align-items:center;gap:10px;min-height:44px}.ch .i{color:var(--green);background:var(--mint);border-radius:11px;width:38px;height:38px;padding:9px}
 h3{font-size:16.5px;line-height:1.35}
 .kpi{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:9px 12px 7px;font-weight:700;border-radius:12px 12px 0 0;background:linear-gradient(270deg,#DDEFE5,#EEF3F7 60%,#DCE4EE)}
-.kpi strong.num{white-space:nowrap;flex:none}
-.kpi strong{font-size:29px;font-weight:800;line-height:1.2;color:var(--navy);overflow-wrap:anywhere}
+.kpi strong{font-size:29px;font-weight:800;line-height:1.2;color:var(--navy);overflow-wrap:anywhere}.kpi .num{white-space:nowrap;flex:none}
 .prog{height:5px;background:#D3DDE6;overflow:hidden;border-radius:0 0 5px 5px;margin-bottom:6px}.prog i{display:block;height:100%;background:var(--green)}.prog.no{background:#DCE8E6}
 dl{margin:0 0 12px}
 dl div{display:flex;justify-content:space-between;gap:12px;padding:6px 4px}dl div+div{border-top:1px solid var(--line)}
@@ -98,7 +99,6 @@ dialog form{display:flex;flex-direction:column;max-height:90vh}
 .checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .checks label{border:1px solid var(--line);border-radius:10px;padding:6px 12px;display:flex;gap:8px;align-items:center;cursor:pointer;background:#fff}
 .checks label:has(:checked){background:var(--mint);border-color:#9cc9b0}
-
 input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--green);flex:none}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;border-radius:10px;padding:12px 22px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw}
 #toast.on{opacity:1}#toast.bad{background:var(--red)}
@@ -125,13 +125,11 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gree
     <input type="date" id="date" aria-label="تاريخ التقرير">
     <button class="btn sq" id="next" aria-label="اليوم التالي" title="اليوم التالي"><svg class="i"><use href="#i-left"/></svg></button>
     <button class="last" id="last">آخر يوم تم تحديثه:<b id="lastTxt">…</b></button>
-    <span class="sync" id="sync" role="status"></span>
     <div class="sp"></div>
     <button class="btn pri" id="bAdd"><svg class="i"><use href="#i-plus"/></svg>إضافة تحديث</button>
     <button class="btn nav" id="bExport"><svg class="i"><use href="#i-down"/></svg>تصدير باوربوينت</button>
     <button class="btn sq" id="bSettings" aria-label="الإعدادات" title="الإعدادات"><svg class="i"><use href="#i-lock"/></svg></button>
   </div>
-  <div class="msg" id="demo" hidden>وضع تجريبي: التحديثات محفوظة على هذا الجهاز فقط إلى أن تربط الصفحة بقاعدة البيانات.</div>
   <div class="msg" id="unsaved" hidden><span id="unsavedText"></span><button class="btn sm" id="bResend">إعادة المحاولة الآن</button><button class="btn sm" id="bDrop">تجاهل</button></div>
   <div class="msg" id="offline" hidden><span id="offText"></span><button class="btn sm" id="bRetry">إعادة المحاولة</button></div>
   <div id="view"><p class="empty">جارٍ تحميل البيانات…</p></div>
@@ -182,7 +180,6 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gree
 </svg>
 
 <script src="config.js?v=3"></script>
-<script src="jszip.min.js"></script>
 <script>
 'use strict';
 /* ---------- البنود: auto = يُحسب تلقائيًا، fixed = ثابت من الإعدادات، shape/table = رقم العنصر في قالب الباوربوينت ---------- */
@@ -200,9 +197,6 @@ const SECTIONS=[
   fixed:'required',auto:{short:minus('required','actual'),main:ratio('actual','required')}}
 ];
 const COLS=[['news','أبرز المستجدات'],['risk','التحديات والمخاطر المتوقعة'],['support','الدعم والإجراءات المطلوبة']];
-const DEFAULTS={responsible:'',required:'469',engineers:[
- {name:'خالد سمير',sections:['reports']},{name:'معتز حمدان',sections:['emergency','stoppage','repairs','training','labor']},
- {name:'خالد ثاني',sections:['equipment']},{name:'سامي العنزي',sections:['debris']}]};
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const API=((window.APP_CONFIG||{}).API_URL||'https://script.google.com/macros/s/AKfycbxmNVCGS4j57ugsy1oroTuYS0hQoC19TZ8ivZYCDov5N49w-OpKA8ppmq8rygPHjKhJ/exec').trim(); // config.js يتقدم على هذا الرابط إن وُجد
@@ -228,7 +222,7 @@ const longDate=s=>{const d=D(s);return `${DAYS[d.getDay()]} ${d.getDate()} ${MON
 const okDate=s=>/^\d{4}-\d{2}-\d{2}$/.test(s);
 
 /* ---------- البيانات ---------- */
-const S={settings:DEFAULTS,updates:[],last:'',from:'',date:today(),hasAdmin:false};
+const S={settings:null,updates:[],last:'',from:'',date:today(),hasAdmin:false};
 const LS={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){localStorage.setItem(k,JSON.stringify(v))}};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 async function send(action,body){
@@ -238,22 +232,10 @@ async function send(action,body){
   finally{clearTimeout(t)}
 }
 async function call(action,body={}){ // يعيد المحاولة تلقائيًا عند التعثر اللحظي
-  if(!API)return localCall(action,body);
   let r;
   for(let i=0;;i++)try{r=await send(action,body);break}catch(e){if(action==='setAdmin'||i===2)throw e;await wait([800,2500][i])}
   if(!r.ok)throw new Error(r.error||'حدث خطأ غير معروف');
   return r;
-}
-async function localCall(action,b){ // الوضع التجريبي
-  const db=LS.get('fm.db2',{settings:DEFAULTS,updates:[],admin:''});
-  const hash=async p=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('fm|'+p)))].join();
-  if((action==='admin'||action==='settings'||(action==='setAdmin'&&db.admin))&&await hash(b.admin)!==db.admin)throw new Error('كلمة المرور غير صحيحة');
-  if(action==='setAdmin')db.admin=await hash(b.password);
-  if(action==='settings')db.settings=b.settings;
-  if(action==='save')b.items.forEach(it=>{db.updates=db.updates.filter(u=>u.date!==b.date||u.section!==it.section);
-    if(it.data)db.updates.push({date:b.date,section:it.section,engineer:b.engineer,at:new Date().toISOString(),data:it.data})});
-  if(action!=='load'&&action!=='admin')LS.set('fm.db2',db);
-  return {settings:db.settings,updates:db.updates,hasAdmin:!!db.admin,last:db.updates.map(u=>u.date).sort().pop()||''};
 }
 /* الحفظ فوري على الشاشة، ثم يُرسل في الخلفية من قائمة انتظار تبقى محفوظة على الجهاز حتى تصل */
 let queue=LS.get('fm.queue',[]),base=[],serverLast='',epoch=0,sending=false;
@@ -265,14 +247,13 @@ function overlay(){
 }
 function absorb(r,from){
   S.settings=r.settings;S.hasAdmin=r.hasAdmin;base=r.updates;serverLast=r.last;if(from)S.from=from;overlay();
-  if(API)try{LS.set('fm.cache',{settings:r.settings,hasAdmin:r.hasAdmin,updates:r.updates,last:r.last,from:S.from})}catch{}
+  try{LS.set('fm.cache',{settings:r.settings,hasAdmin:r.hasAdmin,updates:r.updates,last:r.last,from:S.from})}catch{}
 }
 async function load(anchor){
   let from=shift(anchor&&anchor<today()?anchor:today(),-45);if(S.from&&S.from<from)from=S.from;
   const e=epoch,r=await call('load',{from});if(e===epoch)absorb(r,from); // نتيجة قديمة وصلت بعد حفظ أحدث: تُتجاهل
 }
 const pending=(date,id)=>queue.some(j=>j.date===date&&j.items.some(i=>i.section===id));
-function syncState(t,cls){$('sync').textContent=t;$('sync').className='sync '+cls}
 function syncBar(){const j=queue.find(j=>j.error);$('unsaved').hidden=!j;if(!j)return;
   $('unsavedText').textContent=j.fatal?`لم يُحفظ تحديث ${j.engineer} ليوم ${longDate(j.date)}: ${j.error}`:'آخر تحديث محفوظ على هذا الجهاز ولم يصل إلى قاعدة البيانات بعد. ستُعاد المحاولة تلقائيًا.';$('bDrop').hidden=!j.fatal}
 async function flush(){
@@ -284,7 +265,7 @@ async function flush(){
         const n=j.items.length;j.items=j.items.filter(i=>stamp(j.date,i.section)===i.seen);
         if(j.items.length<n)overlay();if(!j.items.length){queue.shift();saveQueue();overlay();continue}
       }
-      j.tried=true;saveQueue();syncState('جارٍ الحفظ…','busy');
+      j.tried=true;saveQueue();
       try{
         const r=await call('save',{date:j.date,engineer:j.engineer,items:j.items.map(({section,data})=>({section,data})),from});
         epoch++;queue.shift();absorb(r,from);
@@ -292,15 +273,15 @@ async function flush(){
         if(!queue.length)toast('تم حفظ التحديث');
       }catch(e){j.error=e.message;j.fatal=!e.net&&/حدّث الصفحة|غير صحيح|أطول من/.test(e.message);saveQueue();break}
     }
-  }finally{sending=false;queue.length?syncState('لم يُحفظ بعد','bad'):syncState('محدّث','ok');syncBar();render()}
+  }finally{sending=false;syncBar();render()}
 }
 const ready=v=>['bAdd','bExport','bSettings'].forEach(i=>$(i).disabled=!v);
 async function start(){ // إذا كان المعروض هو آخر يوم، ينتقل تلقائيًا لليوم الأحدث
-  const follow=!S.from||S.date===S.last;if(!sending)syncState('جارٍ التحديث…','busy');
+  const follow=!S.from||S.date===S.last;
   await load();if(follow&&S.last){S.date=S.last;if(S.last<S.from)await load(S.last)}
-  $('offline').hidden=true;ready(true);render();if(!sending)await flush();
+  $('offline').hidden=true;ready(true);render();if(queue.length)await flush();
 }
-function problem(e){syncState('غير متصل','bad');$('offText').textContent=e.message+(S.from?'. المعروض آخر نسخة محفوظة على جهازك.':'. تأكد من الإنترنت ثم أعد المحاولة.');$('offline').hidden=false}
+function problem(e){$('offText').textContent=e.message+(S.from?'. المعروض آخر نسخة محفوظة على جهازك.':'. تأكد من الإنترنت ثم أعد المحاولة.');$('offline').hidden=false}
 const poll=anchor=>(anchor?load(anchor).then(render):start()).catch(problem);
 const rec=(date,id)=>S.updates.find(u=>u.date===date&&u.section===id);
 const filled=(s,u)=>!!u&&inputs(s).some(k=>u.data[k]);
@@ -309,19 +290,22 @@ const show=(s,k,v)=>v===''||v==null?'—':(k==='main'&&!s.text&&isNum(v)?v+'%':S
 const notesOf=date=>SECTIONS.flatMap(s=>(rec(date,s.id)?.data.notes||[]).map(n=>({name:s.short,...n})));
 
 /* ---------- العرض ---------- */
+let drawn='';
 function render(){
+  if(!S.from)return; // لم تصل البيانات بعد
   $('date').value=S.date;$('lastTxt').textContent=S.last?longDate(S.last):'لا يوجد بعد';
   const notes=notesOf(S.date);
-  $('view').innerHTML='<div class="grid">'+SECTIONS.map(s=>{
-    const u=rec(S.date,s.id),on=filled(s,u),v=on?derive(s,u.data):{};
+  const html='<div class="grid">'+SECTIONS.map(s=>{
+    const u=rec(S.date,s.id),on=filled(s,u),v=on?derive(s,u.data):{},main=show(s,'main',v.main);
     const who=on?u.engineer:S.settings.engineers.filter(e=>e.sections.includes(s.id)).map(e=>e.name).join('، ');
     return `<article class="card ${on?'':'off'}"><div class="ch">${icon(s.icon)}<h3>${s.title}</h3></div>
-     <div class="kpi"><span>${s.main}</span><strong class="${/^[\d.,]+\s*%?$/.test(show(s,'main',v.main))?'num':''}">${esc(show(s,'main',v.main))}</strong></div>
+     <div class="kpi"><span>${s.main}</span><strong class="${/^[\d.]+%?$/.test(main)?'num':''}">${esc(main)}</strong></div>
      ${s.text?'<div class="prog no"></div>':`<div class="prog"><i style="width:${isNum(v.main)?Math.min(100,v.main):0}%"></i></div>`}
      <dl>${s.rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(show(s,k,v[k]))}</dd></div>`).join('')}</dl>
      <div class="st">${pending(S.date,s.id)?'جارٍ الحفظ':on?'تم التحديث':'لم يتم التحديث'}${who?' · '+esc(who):''}</div></article>`}).join('')+'</div>'
   +`<div class="tw"><table><thead><tr><th scope="col">البند</th>${COLS.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${
     notes.length?notes.map(n=>`<tr><td>${n.name}</td>${COLS.map(([k,l])=>`<td data-l="${l}">${esc(n[k])}</td>`).join('')}</tr>`).join(''):'<tr><td colspan="4" class="none">لا توجد ملاحظات لهذا اليوم</td></tr>'}</tbody></table></div>`;
+  if(html!==drawn)$('view').innerHTML=drawn=html;
 }
 let tt;function toast(m,bad){const t=$('toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>t.className='',4000)}
 function goDate(d){if(!okDate(d))return;S.date=d;render();if(d<S.from)poll(d)}
@@ -427,8 +411,9 @@ $('fSet').onsubmit=async ev=>{
 $('dSet').addEventListener('close',()=>admin='');
 
 /* ---------- تصدير الباوربوينت ---------- */
-$('bExport').onclick=doExport;
-const template=()=>window.PPTX_TEMPLATE?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='template.js?v=2';s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل ملف القالب template.js'));document.head.append(s)});
+const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل ملفات التصدير، تأكد من الإنترنت ثم أعد المحاولة'));document.head.append(s)});
+let assets;const loadAssets=()=>assets??=Promise.all(['jszip.min.js','template.js?v=2'].map(addScript)).catch(e=>{assets=null;throw e}); // تُحمَّل عند الحاجة فقط
+$('bExport').onclick=doExport;$('bExport').onpointerenter=()=>loadAssets().catch(()=>{});
 const NA='http://schemas.openxmlformats.org/drawingml/2006/main',NP='http://schemas.openxmlformats.org/presentationml/2006/main';
 const clean=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
 const tags=(n,t)=>[...n.getElementsByTagNameNS(NA,t)];
@@ -452,23 +437,23 @@ function fillNotes(frame,rows,z){
     tr.before(r)});
   tr.remove();
 }
-async function buildPptx(){
-  await template();try{await Promise.all([document.fonts.load('400 11px Tajawal','ا'),document.fonts.load('700 11px Tajawal','ا')])}catch{}
+async function buildPptx(date){
+  await loadAssets();try{await Promise.all([document.fonts.load('400 11px Tajawal','ا'),document.fonts.load('700 11px Tajawal','ا')])}catch{}
   const zip=await JSZip.loadAsync(window.PPTX_TEMPLATE,{base64:true});
   const open=async p=>new DOMParser().parseFromString(await zip.file(p).async('string'),'application/xml');
   const put=(p,doc)=>zip.file(p,'<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+new XMLSerializer().serializeToString(doc.documentElement));
   const shape=(doc,id)=>[...doc.getElementsByTagNameNS(NP,'cNvPr')].find(x=>x.getAttribute('id')===String(id)).parentNode.parentNode;
   const tail=(doc,id,t)=>{tags(shape(doc,id),'t').pop().textContent=clean(t)};
-  const d=D(S.date),m=MONTHS[d.getMonth()],pills=doc=>{tail(doc,3,S.settings.responsible||'—');tail(doc,5,`${d.getDate()}-${m}-${d.getFullYear()}`)};
+  const d=D(date),m=MONTHS[d.getMonth()],pills=doc=>{tail(doc,3,S.settings.responsible||'—');tail(doc,5,`${d.getDate()}-${m}-${d.getFullYear()}`)};
   const s1=await open('ppt/slides/slide1.xml');setText(shape(s1,7),`${d.getDate()} ${m} ${d.getFullYear()}م`);put('ppt/slides/slide1.xml',s1);
   const s2=await open('ppt/slides/slide2.xml');pills(s2);
   for(const s of SECTIONS){
-    const u=rec(S.date,s.id),v=filled(s,u)?derive(s,u.data):{};
+    const u=rec(date,s.id),v=filled(s,u)?derive(s,u.data):{};
     setText(shape(s2,s.shape),show(s,'main',v.main),95);
     const tr=tags(shape(s2,s.table),'tr');s.rows.forEach(([k],i)=>setText(tags(tr[i],'tc')[1],show(s,k,v[k]),58));
   }
   // الملاحظات: تُصغَّر قليلًا لتناسب الشريحة، وما زاد ينتقل إلى شريحة تكملة
-  const notes=notesOf(S.date);let z=1100,cut=notes.length;while(z>900&&total(notes,z)>113)z-=50;
+  const notes=notesOf(date);let z=1100,cut=notes.length;while(z>900&&total(notes,z)>113)z-=50;
   if(total(notes,z)>113){z=1000;cut=1;while(total(notes.slice(0,cut+1),z)<=113)cut++}
   fillNotes(shape(s2,38),notes.slice(0,cut),z);put('ppt/slides/slide2.xml',s2);
   const rest=notes.slice(cut);
@@ -483,10 +468,10 @@ async function buildPptx(){
   return zip;
 }
 async function doExport(){
-  const b=$('bExport');b.disabled=true;
+  const b=$('bExport'),date=S.date;b.disabled=true;
   try{
-    const blob=await(await buildPptx()).generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`تقرير المرافق - الحدود الشمالية - ${S.date}.pptx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+    const blob=await(await buildPptx(date)).generateAsync({type:'blob',compression:'DEFLATE',mimeType:'application/vnd.openxmlformats-officedocument.presentationml.presentation'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`تقرير المرافق - الحدود الشمالية - ${date}.pptx`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
   }catch(e){toast(e.message||'تعذّر إنشاء التقرير',true)}finally{b.disabled=false}
 }
 
@@ -500,11 +485,12 @@ $('prev').onclick=()=>goDate(shift(S.date,-1));$('next').onclick=()=>goDate(shif
 $('last').onclick=()=>S.last&&goDate(S.last);
 $('bRetry').onclick=$('bResend').onclick=()=>poll();
 $('bDrop').onclick=()=>{if(confirm('سيُحذف هذا التحديث غير المحفوظ. هل أنت متأكد؟')){queue=queue.filter(j=>!j.fatal);saveQueue();overlay();syncBar();render();poll()}};
-$('demo').hidden=!!API;ready(false);
-const cached=API&&LS.get('fm.cache',null); // عرض فوري لآخر نسخة، ثم التحديث في الخلفية
+ready(false);
+const cached=LS.get('fm.cache',null); // عرض فوري لآخر نسخة، ثم التحديث في الخلفية
 if(cached){base=cached.updates;serverLast=cached.last;S.settings=cached.settings;S.hasAdmin=cached.hasAdmin;S.from=cached.from;overlay();if(S.last)S.date=S.last;ready(true);render()}
 poll();addEventListener('online',()=>poll());
-if(API)setInterval(()=>{if(!document.hidden&&!sending&&!document.querySelector('dialog[open]'))poll()},60000);
+const refresh=()=>{if(!document.hidden&&!sending&&!document.querySelector('dialog[open]'))poll()}; // كل 30 ثانية، وفور الرجوع إلى الصفحة
+setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);
 </script>
 </body>
 </html>
