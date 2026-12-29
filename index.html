@@ -76,6 +76,7 @@ dialog form{display:flex;flex-direction:column;max-height:90vh}
 .f input,.f textarea,.f select{color:var(--navy)}
 .f small{font-size:13.5px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.tri{grid-template-columns:1.4fr 1fr 1fr}
 .pick{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 12px;background:#fff;border:1px solid #BECADA;border-radius:12px;text-align:right;color:var(--navy);font-weight:700}
 .pick:hover,.pick:has(+:popover-open){border-color:var(--green)}.pick>.i{margin-inline-start:auto;color:var(--mute);transition:transform .15s}.pick:has(+:popover-open)>.i{transform:rotate(180deg)}
 .av{width:36px;height:36px;border-radius:50%;background:var(--mint);color:var(--green);display:grid;place-items:center;font-weight:800;flex:none}
@@ -146,9 +147,10 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gree
 
 <dialog id="dSet" aria-labelledby="hSet"><form id="fSet" novalidate>
   <div class="dh"><h2 id="hSet">الإعدادات</h2><button type="button" class="x" data-close aria-label="إغلاق">×</button></div>
-  <div class="db"><div class="two">
+  <div class="db"><div class="two tri">
     <label class="f">المسؤول (يظهر في الشريحة)<input id="sResp" maxlength="60"></label>
-    <label class="f">العمالة المطلوبة حسب العقد<input id="sReq" inputmode="numeric" maxlength="7"></label></div>
+    <label class="f">العمالة المطلوبة حسب العقد<input id="sReq" inputmode="numeric" maxlength="7"></label>
+    <label class="f">عدد المباني (البوابين)<input id="sGrd" inputmode="numeric" maxlength="7"></label></div>
     <div id="sEng"></div>
     <button type="button" class="btn" id="sAdd"><svg class="i"><use href="#i-plus"/></svg>إضافة مهندس</button></div>
   <div class="df"><button class="btn pri" id="sSave">حفظ الإعدادات</button><button type="button" class="btn" id="sPass">تغيير كلمة المرور</button><span class="err" id="sErr" role="alert"></span></div>
@@ -184,8 +186,7 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gree
 <script src="config.js?v=3"></script>
 <script>
 'use strict';
-/* ---------- البنود: auto = يُحسب تلقائيًا، fixed = ثابت من الإعدادات، raw = أرقام بلا نسبة، pct = يقبل رقمًا أو نسبة، shape/table = رقم العنصر في قالب الباوربوينت ---------- */
-const GUARDS=324; // إجمالي البوابين: الغياب = الإجمالي − الحضور
+/* ---------- البنود: auto = يُحسب تلقائيًا، fixed = ثابت من الإعدادات، raw = المؤشر رقم لا نسبة، pct = كل القيم نسب، shape/table = رقم العنصر في قالب الباوربوينت ---------- */
 const ratio=(a,b)=>n=>Math.round(n(a)/n(b)*100), minus=(a,b)=>n=>Math.max(0,n(a)-n(b));
 const SECTIONS=[
  {id:'emergency',title:'الحالات اليومية الطارئة',short:'الحالات الطارئة',icon:'alert',shape:8,table:9,text:1,main:'قيد المعالجة',rows:[['study','تعليق الدراسة'],['utilities','انقطاع الماء والكهرباء'],['sewage','طفح المياه']]},
@@ -193,13 +194,13 @@ const SECTIONS=[
  {id:'repairs',title:'مستجدات أعمال الإصلاحات',short:'أعمال الإصلاحات',icon:'hammer',shape:16,table:17,main:'المنجزة',rows:[['active','قيد التنفيذ'],['late','المتأخرة'],['stopped','المتوقفة']]},
  {id:'reports',title:'البلاغات (يومي)',short:'البلاغات',icon:'bell',shape:20,table:42,main:'نسبة الالتزام',rows:[['incoming','الواردة'],['open','المفتوحة'],['closed','المغلقة'],['breached','المخترقة SLA']],
   auto:{open:minus('incoming','closed'),main:n=>n('closed')>0?Math.max(0,(n('closed')-n('breached'))/n('closed')*100):NaN},dec:2}, // (المغلقة − المخترقة) ÷ المغلقة
- {id:'guards',title:'البوابين',short:'البوابين',icon:'door',shape:45,table:46,raw:1,main:'الحضور',rows:[['absent','الغياب'],['tickets','البلاغات']],auto:{absent:n=>Math.max(0,GUARDS-n('main'))}},
+ {id:'guards',title:'البوابين',short:'البوابين',icon:'door',shape:45,table:46,raw:1,main:'الحضور',rows:[['absent','الغياب'],['tickets','البلاغات']],fixed:'guards',base:'عدد المباني',auto:{absent:minus('guards','main')}},
  {id:'equipment',title:'التجهيزات المدرسية',short:'التجهيزات',icon:'truck',shape:24,table:25,main:'نسبة الإنجاز',rows:[['target','إجمالي المستهدف'],['done','إجمالي المنجز'],['left','المتبقي']],auto:{left:minus('target','done'),main:ratio('done','target')}},
  {id:'debris',title:'نقل الرجيع',short:'نقل الرجيع',icon:'route',shape:28,table:29,main:'نسبة الإنجاز',rows:[['target','المدارس المستهدفة'],['done','تم النقل'],['left','المتبقي']],auto:{left:minus('target','done'),main:ratio('done','target')}},
  {id:'training',title:'تدريب العمالة على الصيانة الخفيفة',short:'تدريب العمالة',icon:'wrench',shape:32,table:33,main:'نسبة التقدم',rows:[['target','المدارس المستهدفة'],['done','تم تدريبهم'],['left','المتبقي']]},
  {id:'labor',title:'العمالة المقيمة',short:'العمالة المقيمة',icon:'users',shape:36,table:37,main:'نسبة التغطية',rows:[['required','المطلوبة حسب العقد'],['actual','المقيمة فعلياً بالمدارس'],['short','النقص في العدد']],
   fixed:'required',auto:{short:minus('required','actual'),main:ratio('actual','required')}},
- {id:'assets',title:'أوامر العمل بمنصة أصول',short:'منصة أصول',icon:'clip',shape:49,table:50,raw:1,pct:1,main:'التراكمي',rows:[['winter','محاور الاستعداد الشتوي'],['safety','بنود الأمن والسلامة']]}
+ {id:'assets',title:'أوامر العمل بمنصة أصول',short:'منصة أصول',icon:'clip',shape:49,table:50,pct:1,main:'التراكمي',rows:[['winter','محاور الاستعداد الشتوي'],['safety','بنود الأمن والسلامة']]}
 ];
 const COLS=[['news','أبرز المستجدات'],['risk','التحديات والمخاطر المتوقعة'],['support','الدعم والإجراءات المطلوبة']];
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -210,10 +211,10 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const isNum=v=>/^\d+(\.\d+)?$/.test(v);
 const inputs=s=>[...s.rows.map(r=>r[0]),'main'].filter(k=>k!==s.fixed&&!(s.auto&&s.auto[k]));
-const isPct=s=>!s.text&&!s.raw; // المؤشر الرئيسي نسبة مئوية
+const isPct=(s,k)=>s.pct||(k==='main'&&!s.text&&!s.raw);
 const mine=e=>SECTIONS.filter(s=>e.sections.includes(s.id));
 function derive(s,d){
-  const v={...d};if(s.fixed&&!v[s.fixed])v[s.fixed]=String(S.settings.required);
+  const v={...d};if(s.fixed&&!v[s.fixed])v[s.fixed]=S.settings[s.fixed];
   const n=k=>isNum(v[k])?+v[k]:NaN;
   for(const k in s.auto||{}){const r=s.auto[k](n);v[k]=Number.isFinite(r)?(k==='main'&&s.dec?r.toFixed(s.dec):String(r)):''}
   return v;
@@ -252,7 +253,7 @@ function overlay(){
   S.updates=u;S.last=[serverLast,...queue.filter(j=>j.items.some(i=>i.data)).map(j=>j.date)].sort().pop()||'';
 }
 function absorb(r,from){
-  S.settings=r.settings;S.hasAdmin=r.hasAdmin;base=r.updates;serverLast=r.last;if(from)S.from=from;overlay();
+  S.settings={guards:'324',...r.settings};S.hasAdmin=r.hasAdmin;base=r.updates;serverLast=r.last;if(from)S.from=from;overlay();
   try{LS.set('fm.cache',{settings:r.settings,hasAdmin:r.hasAdmin,updates:r.updates,last:r.last,from:S.from})}catch{}
 }
 async function load(anchor){
@@ -292,7 +293,7 @@ const poll=anchor=>(anchor?load(anchor).then(render):start()).catch(problem);
 const rec=(date,id)=>S.updates.find(u=>u.date===date&&u.section===id);
 const filled=(s,u)=>!!u&&inputs(s).some(k=>u.data[k]);
 const prev=(date,s)=>S.updates.filter(u=>u.date<date&&u.section===s.id&&filled(s,u)).sort((a,b)=>a.date<b.date?1:-1)[0];
-const show=(s,k,v)=>v===''||v==null?'—':(k==='main'&&isPct(s)&&isNum(v)?v+'%':String(v));
+const show=(s,k,v)=>v===''||v==null?'—':(isPct(s,k)&&isNum(v)?v+'%':String(v));
 const notesOf=date=>SECTIONS.flatMap(s=>(rec(date,s.id)?.data.notes||[]).map(n=>({name:s.short,...n})));
 
 /* ---------- العرض ---------- */
@@ -306,7 +307,7 @@ function render(){
     const who=on?u.engineer:S.settings.engineers.filter(e=>e.sections.includes(s.id)).map(e=>e.name).join('، ');
     return `<article class="card ${on?'':'off'}"><div class="ch">${icon(s.icon)}<h3>${s.title}</h3></div>
      <div class="kpi"><span>${s.main}</span><strong class="${/^[\d.]+%?$/.test(main)?'num':''}">${esc(main)}</strong></div>
-     ${!isPct(s)?'<div class="prog no"></div>':`<div class="prog"><i style="width:${isNum(v.main)?Math.min(100,v.main):0}%"></i></div>`}
+     ${!isPct(s,'main')?'<div class="prog no"></div>':`<div class="prog"><i style="width:${isNum(v.main)?Math.min(100,v.main):0}%"></i></div>`}
      <dl>${s.rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(show(s,k,v[k]))}</dd></div>`).join('')}</dl>
      <div class="st">${pending(S.date,s.id)?'جارٍ الحفظ':on?'تم التحديث':'لم يتم التحديث'}${who?' · '+esc(who):''}</div></article>`}).join('')+'</div>'
   +`<div class="tw"><table><thead><tr><th scope="col">البند</th>${COLS.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${
@@ -321,7 +322,8 @@ let dirty=false;
 const norm=s=>String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/٫/g,'.').replace(/[,٬%٪\s]/g,'');
 const fel=(s,k)=>$('uBody').querySelector(`[data-s="${s.id}"][data-k="${k}"]`);
 const eng=n=>S.settings.engineers.find(e=>e.name===n);
-function readSec(s){const d={};inputs(s).forEach(k=>{const v=fel(s,k).value.trim();d[k]=s.text||v==='—'?v:norm(v)+(s.pct&&norm(v)&&/[%٪]/.test(v)?'%':'')});if(s.fixed)d[s.fixed]=fel(s,s.fixed).value;return derive(s,d)}
+const fields=s=>s.raw||s.pct?[...(s.base?[[s.fixed,s.base]]:[]),['main',s.main],...s.rows]:[...s.rows,['main',s.main]];
+function readSec(s){const d={};inputs(s).forEach(k=>{const v=fel(s,k).value.trim();d[k]=s.text||v==='—'?v:norm(v)});if(s.fixed)d[s.fixed]=fel(s,s.fixed).value;return derive(s,d)}
 function recalc(s){const v=readSec(s);for(const k in s.auto||{})fel(s,k).value=show(s,k,v[k])}
 const noteRow=(n={})=>`<div class="nr">${COLS.map(([k,l])=>`<label class="f">${l}<textarea data-n="${k}" maxlength="400">${esc(n[k])}</textarea></label>`).join('')}<button type="button" class="x" data-del aria-label="حذف الصف">×</button></div>`;
 const face=e=>`<span class="av">${esc(e.name[0])}</span><span class="who">${esc(e.name)}<small>${mine(e).map(s=>s.short).join('، ')||'لا توجد بنود'}</small></span>`;
@@ -345,9 +347,9 @@ function drawForm(){
   b.innerHTML=list.map(s=>{
     const u=rec(d,s.id),p=prev(d,s),inp=inputs(s);
     return `<fieldset class="box" data-box="${s.id}"><div class="ch">${icon(s.icon)}<h3>${s.title}</h3>${s.text?`<button type="button" class="btn sm" data-none="${s.id}">لا يوجد</button>`:''}</div>
-    <div class="fg">${(s.raw?[['main',s.main],...s.rows]:[...s.rows,['main',s.main+(s.text||s.auto?'':' %')]]).map(([k,l])=>inp.includes(k)
-      ?`<label class="f">${l}<input data-s="${s.id}" data-k="${k}" maxlength="24" ${s.text||s.pct?'':'inputmode="decimal"'} value="${esc(u?.data[k])}">${p?.data[k]?`<small>السابق: ${esc(show(s,k,p.data[k]))}</small>`:''}</label>`
-      :`<label class="f">${l}<output data-s="${s.id}" data-k="${k}">${k===s.fixed?esc(u?.data[k]||S.settings.required):'—'}</output><small>${k===s.fixed?'ثابت':'تلقائي'}</small></label>`).join('')}</div>
+    <div class="fg">${fields(s).map(([k,l])=>inp.includes(k)
+      ?`<label class="f">${l}${isPct(s,k)?' %':''}<input data-s="${s.id}" data-k="${k}" maxlength="24" ${s.text?'':'inputmode="decimal"'} value="${esc(u?.data[k])}">${p?.data[k]?`<small>السابق: ${esc(show(s,k,p.data[k]))}</small>`:''}</label>`
+      :`<label class="f">${l}<output data-s="${s.id}" data-k="${k}">${k===s.fixed?esc(u?.data[k]||S.settings[k]):'—'}</output><small>${k===s.fixed?'ثابت':'تلقائي'}</small></label>`).join('')}</div>
     <div data-notes>${(u?.data.notes||[]).map(noteRow).join('')}</div>
     <button type="button" class="btn sm addn" data-add>${icon('plus')}إضافة مستجد أو تحدٍّ أو إجراء</button></fieldset>`}).join('');
   list.forEach(recalc);
@@ -378,7 +380,7 @@ $('fUpd').onsubmit=async ev=>{
   const items=[];let bad=null;
   for(const s of mine(e)){
     const data=readSec(s);
-    if(!s.text)inputs(s).forEach(k=>{if(data[k]&&data[k]!=='—'&&!isNum(s.pct?data[k].replace('%',''):data[k])){fel(s,k).setAttribute('aria-invalid','true');bad=bad||fel(s,k)}});
+    if(!s.text)inputs(s).forEach(k=>{if(data[k]&&data[k]!=='—'&&!isNum(data[k])){fel(s,k).setAttribute('aria-invalid','true');bad=bad||fel(s,k)}});
     data.notes=[...$('uBody').querySelectorAll(`[data-box="${s.id}"] .nr`)].map(r=>Object.fromEntries(COLS.map(([k])=>[k,r.querySelector(`[data-n="${k}"]`).value.trim()]))).filter(x=>COLS.some(([k])=>x[k]));
     const any=inputs(s).some(k=>data[k])||data.notes.length;
     if(any||rec(d,s.id))items.push({section:s.id,data:any?data:null});
@@ -400,18 +402,18 @@ $('bSettings').onclick=()=>S.hasAdmin
   ?ask({title:'الإعدادات',label:'أدخل كلمة المرور',go:'فتح'},async v=>{await call('admin',{admin:v,from:S.from});admin=v;openSettings()})
   :ask({title:'تعيين كلمة مرور الإعدادات',label:'كلمة المرور الجديدة',go:'تعيين',twice:1},async v=>{absorb(await call('setAdmin',{password:v,from:S.from}));admin=v;openSettings()});
 $('sPass').onclick=()=>ask({title:'تغيير كلمة المرور',label:'كلمة المرور الجديدة',go:'تغيير',twice:1},async v=>{await call('setAdmin',{admin,password:v,from:S.from});admin=v;toast('تم تغيير كلمة المرور')});
-function openSettings(){draft=JSON.parse(JSON.stringify(S.settings.engineers));$('sResp').value=S.settings.responsible;$('sReq').value=S.settings.required;$('sErr').textContent='';dirty=false;drawEng();$('dSet').showModal()}
+function openSettings(){draft=JSON.parse(JSON.stringify(S.settings.engineers));$('sResp').value=S.settings.responsible;$('sReq').value=S.settings.required;$('sGrd').value=S.settings.guards;$('sErr').textContent='';dirty=false;drawEng();$('dSet').showModal()}
 function drawEng(){$('sEng').innerHTML=draft.map((e,i)=>`<div class="box"><div class="top"><input data-i="${i}" value="${esc(e.name)}" placeholder="اسم المهندس" aria-label="اسم المهندس" maxlength="50"><button type="button" class="btn" data-del="${i}">حذف</button></div>
  <div class="checks">${SECTIONS.map(s=>`<label><input type="checkbox" data-i="${i}" data-c="${s.id}" ${e.sections.includes(s.id)?'checked':''}>${s.short}</label>`).join('')}</div></div>`).join('')}
 $('fSet').addEventListener('input',ev=>{dirty=true;const t=ev.target,e=draft[t.dataset.i];if(!e)return;if(t.dataset.c)e.sections=t.checked?[...e.sections,t.dataset.c]:e.sections.filter(x=>x!==t.dataset.c);else e.name=t.value});
 $('sEng').addEventListener('click',ev=>{const b=ev.target.closest('[data-del]');if(b){dirty=true;draft.splice(+b.dataset.del,1);drawEng()}});
 $('sAdd').onclick=()=>{dirty=true;draft.push({name:'',sections:[]});drawEng();$('sEng').querySelector('.box:last-child input').focus()};
 $('fSet').onsubmit=async ev=>{
-  ev.preventDefault();const list=draft.map(e=>({name:e.name.trim().replace(/\s+/g,' '),sections:e.sections})).filter(e=>e.name),req=norm($('sReq').value);
+  ev.preventDefault();const list=draft.map(e=>({name:e.name.trim().replace(/\s+/g,' '),sections:e.sections})).filter(e=>e.name),required=norm($('sReq').value),guards=norm($('sGrd').value);
   if(new Set(list.map(e=>e.name)).size!==list.length){$('sErr').textContent='يوجد اسم مكرر';return}
-  if(!/^[1-9]\d*$/.test(req)){$('sErr').textContent='اكتب عدد العمالة المطلوبة رقمًا';return}
+  if(![required,guards].every(v=>/^[1-9]\d*$/.test(v))){$('sErr').textContent='اكتب عدد العمالة وعدد المباني أرقامًا صحيحة';return}
   $('sSave').disabled=true;
-  try{absorb(await call('settings',{admin,settings:{responsible:$('sResp').value.trim(),required:req,engineers:list},from:S.from}));dirty=false;$('dSet').close();render();toast('تم حفظ الإعدادات')}
+  try{absorb(await call('settings',{admin,settings:{responsible:$('sResp').value.trim(),required,guards,engineers:list},from:S.from}));dirty=false;$('dSet').close();render();toast('تم حفظ الإعدادات')}
   catch(x){$('sErr').textContent=x.message}finally{$('sSave').disabled=false}
 };
 $('dSet').addEventListener('close',()=>admin='');
@@ -493,7 +495,7 @@ $('bRetry').onclick=$('bResend').onclick=()=>poll();
 $('bDrop').onclick=()=>{if(confirm('سيُحذف هذا التحديث غير المحفوظ. هل أنت متأكد؟')){queue=queue.filter(j=>!j.fatal);saveQueue();overlay();syncBar();render();poll()}};
 ready(false);
 const cached=LS.get('fm.cache',null); // عرض فوري لآخر نسخة، ثم التحديث في الخلفية
-if(cached){base=cached.updates;serverLast=cached.last;S.settings=cached.settings;S.hasAdmin=cached.hasAdmin;S.from=cached.from;overlay();if(S.last)S.date=S.last;ready(true);render()}
+if(cached){absorb(cached,cached.from);if(S.last)S.date=S.last;ready(true);render()}
 poll();addEventListener('online',()=>poll());
 const refresh=()=>{if(!document.hidden&&!sending&&!document.querySelector('dialog[open]'))poll()}; // كل 30 ثانية، وفور الرجوع إلى الصفحة
 setInterval(refresh,30000);document.addEventListener('visibilitychange',refresh);
