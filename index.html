@@ -191,7 +191,7 @@ const ratio=(a,b)=>n=>Math.round(n(a)/n(b)*100), minus=(a,b)=>n=>Math.max(0,n(a)
 const SECTIONS=[
  {id:'emergency',title:'الحالات اليومية الطارئة',short:'الحالات الطارئة',icon:'alert',shape:8,table:9,text:1,main:'قيد المعالجة',rows:[['study','تعليق الدراسة'],['utilities','انقطاع الماء والكهرباء'],['sewage','طفح المياه']]},
  {id:'stoppage',title:'توقف الأعمال',short:'توقف الأعمال',icon:'ban',shape:12,table:13,text:1,main:'ما زال متوقفاً',rows:[['exposed','مبانٍ مكشوفة'],['projects','توقف مشاريع'],['strike','إضراب عمالة']]},
- {id:'repairs',title:'مستجدات أعمال الإصلاحات',short:'أعمال الإصلاحات',icon:'hammer',shape:16,table:17,main:'المنجزة',rows:[['active','قيد التنفيذ'],['late','المتأخرة'],['stopped','المتوقفة']]},
+ {id:'repairs',title:'مستجدات أعمال الإصلاحات',short:'أعمال الإصلاحات',icon:'hammer',shape:16,table:17,main:'المنجزة',rows:[['active','قيد التنفيذ'],['done','المنجز'],['stopped','المتوقف']]},
  {id:'reports',title:'البلاغات (يومي)',short:'البلاغات',icon:'bell',shape:20,table:42,main:'نسبة الالتزام',rows:[['incoming','الواردة'],['open','المفتوحة'],['closed','المغلقة'],['breached','المخترقة SLA']],
   auto:{open:minus('incoming','closed'),main:n=>n('closed')>0?Math.max(0,(n('closed')-n('breached'))/n('closed')*100):NaN},dec:2}, // (المغلقة − المخترقة) ÷ المغلقة
  {id:'guards',title:'البوابين',short:'البوابين',icon:'door',shape:45,table:46,raw:1,main:'الحضور',rows:[['absent','الغياب'],['tickets','البلاغات']],fixed:'guards',base:'عدد المباني',auto:{absent:minus('guards','main')}},
@@ -420,7 +420,7 @@ $('dSet').addEventListener('close',()=>admin='');
 
 /* ---------- تصدير الباوربوينت ---------- */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل ملفات التصدير، تأكد من الإنترنت ثم أعد المحاولة'));document.head.append(s)});
-let assets;const loadAssets=()=>assets??=Promise.all(['jszip.min.js','template.js?v=4'].map(addScript)).catch(e=>{assets=null;throw e}); // تُحمَّل عند الحاجة فقط
+let assets;const loadAssets=()=>assets??=Promise.all(['jszip.min.js','template.js?v=5'].map(addScript)).catch(e=>{assets=null;throw e}); // تُحمَّل عند الحاجة فقط
 $('bExport').onclick=doExport;$('bExport').onpointerenter=()=>loadAssets().catch(()=>{});
 const NA='http://schemas.openxmlformats.org/drawingml/2006/main',NP='http://schemas.openxmlformats.org/presentationml/2006/main';
 const clean=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
