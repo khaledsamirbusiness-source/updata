@@ -88,7 +88,7 @@ dialog form{display:flex;flex-direction:column;max-height:90vh}
 #uDate{min-height:52px;border-radius:12px;font-weight:700}
 .box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 14px;min-width:0}
 .box .ch{margin-bottom:6px}.box h3{flex:1}
-.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-items:start}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;align-items:start}
 .fg input{font-weight:700}.f output{min-height:44px;border-radius:10px;background:var(--mint);color:var(--navy);font-weight:700;padding:9px 13px;display:block}
 [aria-invalid=true]{border-color:var(--red);background:#fdf0ef}
 .nr{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:grid;grid-template-columns:1fr 1fr 1fr 44px;gap:10px;align-items:start}
@@ -186,21 +186,23 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--gree
 <script src="config.js?v=3"></script>
 <script>
 'use strict';
-/* ---------- البنود: auto = يُحسب تلقائيًا، fixed = ثابت من الإعدادات، raw = المؤشر رقم لا نسبة، pct = كل القيم نسب، shape/table = رقم العنصر في قالب الباوربوينت ---------- */
-const ratio=(a,b)=>n=>Math.round(n(a)/n(b)*100), minus=(a,b)=>n=>Math.max(0,n(a)-n(b));
+/* ---------- البنود: auto = يُحسب تلقائيًا، fixed = ثابت من الإعدادات، pct = بنود تظهر نسبة، dec = منازل عشرية، shape/table = رقم العنصر في قالب الباوربوينت ---------- */
+const ratio=(a,b)=>n=>n(a)/n(b)*100, minus=(a,b)=>n=>Math.max(0,n(a)-n(b));
 const SECTIONS=[
  {id:'emergency',title:'الحالات اليومية الطارئة',short:'الحالات الطارئة',icon:'alert',shape:8,table:9,text:1,main:'قيد المعالجة',rows:[['study','تعليق الدراسة'],['utilities','انقطاع الماء والكهرباء'],['sewage','طفح المياه']]},
  {id:'stoppage',title:'توقف الأعمال',short:'توقف الأعمال',icon:'ban',shape:12,table:13,text:1,main:'ما زال متوقفاً',rows:[['exposed','مبانٍ مكشوفة'],['projects','توقف مشاريع'],['strike','إضراب عمالة']]},
  {id:'repairs',title:'مستجدات أعمال الإصلاحات',short:'أعمال الإصلاحات',icon:'hammer',shape:16,table:17,main:'المنجزة',rows:[['active','قيد التنفيذ'],['done','المنجز'],['stopped','المتوقف']]},
  {id:'reports',title:'البلاغات (يومي)',short:'البلاغات',icon:'bell',shape:20,table:42,main:'نسبة الالتزام',rows:[['incoming','الواردة'],['open','المفتوحة'],['closed','المغلقة'],['breached','المخترقة SLA']],
   auto:{open:minus('incoming','closed'),main:n=>n('closed')>0?Math.max(0,(n('closed')-n('breached'))/n('closed')*100):NaN},dec:2}, // (المغلقة − المخترقة) ÷ المغلقة
- {id:'guards',title:'البوابين',short:'البوابين',icon:'door',shape:45,table:46,raw:1,main:'الحضور',rows:[['absent','الغياب'],['tickets','البلاغات']],fixed:'guards',base:'عدد المباني',auto:{absent:minus('guards','main')}},
+ {id:'guards',title:'البوابين',short:'البوابين',icon:'door',shape:45,table:46,main:'نسبة الحضور',rows:[['present','الحضور'],['absent','الغياب'],['daily','بلاغات اليوم السابق'],['monthly','البلاغات التراكمية للشهر']],
+  fixed:'guards',base:'عدد المباني',auto:{absent:minus('guards','present'),main:ratio('present','guards')},dec:2},
  {id:'equipment',title:'التجهيزات المدرسية',short:'التجهيزات',icon:'truck',shape:24,table:25,main:'نسبة الإنجاز',rows:[['target','إجمالي المستهدف'],['done','إجمالي المنجز'],['left','المتبقي']],auto:{left:minus('target','done'),main:ratio('done','target')}},
  {id:'debris',title:'نقل الرجيع',short:'نقل الرجيع',icon:'route',shape:28,table:29,main:'نسبة الإنجاز',rows:[['target','المدارس المستهدفة'],['done','تم النقل'],['left','المتبقي']],auto:{left:minus('target','done'),main:ratio('done','target')}},
  {id:'training',title:'تدريب العمالة على الصيانة الخفيفة',short:'تدريب العمالة',icon:'wrench',shape:32,table:33,main:'نسبة التقدم',rows:[['target','المدارس المستهدفة'],['done','تم تدريبهم'],['left','المتبقي']]},
  {id:'labor',title:'العمالة المقيمة',short:'العمالة المقيمة',icon:'users',shape:36,table:37,main:'نسبة التغطية',rows:[['required','المطلوبة حسب العقد'],['actual','المقيمة فعلياً بالمدارس'],['short','النقص في العدد']],
   fixed:'required',auto:{short:minus('required','actual'),main:ratio('actual','required')}},
- {id:'assets',title:'أوامر العمل بمنصة أصول',short:'منصة أصول',icon:'clip',shape:49,table:50,pct:1,main:'التراكمي',rows:[['winter','محاور الاستعداد الشتوي'],['safety','بنود الأمن والسلامة']]}
+ {id:'assets',title:'أوامر العمل بمنصة أصول',short:'منصة أصول',icon:'clip',shape:49,table:50,main:'التراكمي',rows:[['done','المنجز'],['total','الإجمالي'],['winter','محاور الاستعداد الشتوي'],['safety','بنود الأمن والسلامة']],
+  pct:['winter','safety'],auto:{main:ratio('done','total')},dec:2}
 ];
 const COLS=[['news','أبرز المستجدات'],['risk','التحديات والمخاطر المتوقعة'],['support','الدعم والإجراءات المطلوبة']];
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
@@ -211,12 +213,12 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const icon=n=>`<svg class="i"><use href="#i-${n}"/></svg>`;
 const isNum=v=>/^\d+(\.\d+)?$/.test(v);
 const inputs=s=>[...s.rows.map(r=>r[0]),'main'].filter(k=>k!==s.fixed&&!(s.auto&&s.auto[k]));
-const isPct=(s,k)=>s.pct||(k==='main'&&!s.text&&!s.raw);
+const isPct=(s,k)=>k==='main'?!s.text:!!s.pct?.includes(k);
 const mine=e=>SECTIONS.filter(s=>e.sections.includes(s.id));
 function derive(s,d){
   const v={...d};if(s.fixed&&!v[s.fixed])v[s.fixed]=S.settings[s.fixed];
   const n=k=>isNum(v[k])?+v[k]:NaN;
-  for(const k in s.auto||{}){const r=s.auto[k](n);v[k]=Number.isFinite(r)?(k==='main'&&s.dec?r.toFixed(s.dec):String(r)):''}
+  for(const k in s.auto||{}){const r=s.auto[k](n);v[k]=Number.isFinite(r)?(k==='main'?r.toFixed(s.dec||0):String(r)):d[k]||''}
   return v;
 }
 
@@ -248,9 +250,11 @@ async function call(action,body={}){ // يعيد المحاولة تلقائيً
 let queue=LS.get('fm.queue',[]),base=[],serverLast='',epoch=0,sending=false;
 const saveQueue=()=>{try{LS.set('fm.queue',queue)}catch{}};
 const stamp=(date,id)=>base.find(u=>u.date===date&&u.section===id)?.at||'';
+// تحديثات البوابين المحفوظة قبل إضافة نسبة الحضور: كان الحضور في main والبلاغات في tickets
+const modern=u=>u.section==='guards'&&u.data.present===undefined?{...u,data:{...u.data,present:u.data.main,daily:u.data.tickets}}:u;
 function overlay(){
   let u=base;for(const j of queue)for(const it of j.items){u=u.filter(x=>x.date!==j.date||x.section!==it.section);if(it.data)u=[...u,{date:j.date,section:it.section,engineer:j.engineer,at:'',data:it.data}]}
-  S.updates=u;S.last=[serverLast,...queue.filter(j=>j.items.some(i=>i.data)).map(j=>j.date)].sort().pop()||'';
+  S.updates=u.map(modern);S.last=[serverLast,...queue.filter(j=>j.items.some(i=>i.data)).map(j=>j.date)].sort().pop()||'';
 }
 function absorb(r,from){
   S.settings={guards:'324',...r.settings};S.hasAdmin=r.hasAdmin;base=r.updates;serverLast=r.last;if(from)S.from=from;overlay();
@@ -291,7 +295,7 @@ async function start(){ // إذا كان المعروض هو آخر يوم، ي�
 function problem(e){$('offText').textContent=e.message+(S.from?'. المعروض آخر نسخة محفوظة على جهازك.':'. تأكد من الإنترنت ثم أعد المحاولة.');$('offline').hidden=false}
 const poll=anchor=>(anchor?load(anchor).then(render):start()).catch(problem);
 const rec=(date,id)=>S.updates.find(u=>u.date===date&&u.section===id);
-const filled=(s,u)=>!!u&&inputs(s).some(k=>u.data[k]);
+const filled=(s,u)=>!!u&&[...inputs(s),'main'].some(k=>u.data[k]);
 const prev=(date,s)=>S.updates.filter(u=>u.date<date&&u.section===s.id&&filled(s,u)).sort((a,b)=>a.date<b.date?1:-1)[0];
 const show=(s,k,v)=>v===''||v==null?'—':(isPct(s,k)&&isNum(v)?v+'%':String(v));
 const notesOf=date=>SECTIONS.flatMap(s=>(rec(date,s.id)?.data.notes||[]).map(n=>({name:s.short,...n})));
@@ -307,7 +311,7 @@ function render(){
     const who=on?u.engineer:S.settings.engineers.filter(e=>e.sections.includes(s.id)).map(e=>e.name).join('، ');
     return `<article class="card ${on?'':'off'}"><div class="ch">${icon(s.icon)}<h3>${s.title}</h3></div>
      <div class="kpi"><span>${s.main}</span><strong class="${/^[\d.]+%?$/.test(main)?'num':''}">${esc(main)}</strong></div>
-     ${!isPct(s,'main')?'<div class="prog no"></div>':`<div class="prog"><i style="width:${isNum(v.main)?Math.min(100,v.main):0}%"></i></div>`}
+     ${s.text?'<div class="prog no"></div>':`<div class="prog"><i style="width:${isNum(v.main)?Math.min(100,v.main):0}%"></i></div>`}
      <dl>${s.rows.map(([k,l])=>`<div><dt>${l}</dt><dd>${esc(show(s,k,v[k]))}</dd></div>`).join('')}</dl>
      <div class="st">${pending(S.date,s.id)?'جارٍ الحفظ':on?'تم التحديث':'لم يتم التحديث'}${who?' · '+esc(who):''}</div></article>`}).join('')+'</div>'
   +`<div class="tw"><table><thead><tr><th scope="col">البند</th>${COLS.map(c=>`<th scope="col">${c[1]}</th>`).join('')}</tr></thead><tbody>${
@@ -322,7 +326,7 @@ let dirty=false;
 const norm=s=>String(s).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632).replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/٫/g,'.').replace(/[,٬%٪\s]/g,'');
 const fel=(s,k)=>$('uBody').querySelector(`[data-s="${s.id}"][data-k="${k}"]`);
 const eng=n=>S.settings.engineers.find(e=>e.name===n);
-const fields=s=>s.raw||s.pct?[...(s.base?[[s.fixed,s.base]]:[]),['main',s.main],...s.rows]:[...s.rows,['main',s.main]];
+const fields=s=>[...(s.base?[[s.fixed,s.base]]:[]),...s.rows,['main',s.main]];
 function readSec(s){const d={};inputs(s).forEach(k=>{const v=fel(s,k).value.trim();d[k]=s.text||v==='—'?v:norm(v)});if(s.fixed)d[s.fixed]=fel(s,s.fixed).value;return derive(s,d)}
 function recalc(s){const v=readSec(s);for(const k in s.auto||{})fel(s,k).value=show(s,k,v[k])}
 const noteRow=(n={})=>`<div class="nr">${COLS.map(([k,l])=>`<label class="f">${l}<textarea data-n="${k}" maxlength="400">${esc(n[k])}</textarea></label>`).join('')}<button type="button" class="x" data-del aria-label="حذف الصف">×</button></div>`;
@@ -420,7 +424,7 @@ $('dSet').addEventListener('close',()=>admin='');
 
 /* ---------- تصدير الباوربوينت ---------- */
 const addScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=()=>no(new Error('تعذّر تحميل ملفات التصدير، تأكد من الإنترنت ثم أعد المحاولة'));document.head.append(s)});
-let assets;const loadAssets=()=>assets??=Promise.all(['jszip.min.js','template.js?v=5'].map(addScript)).catch(e=>{assets=null;throw e}); // تُحمَّل عند الحاجة فقط
+let assets;const loadAssets=()=>assets??=Promise.all(['jszip.min.js','template.js?v=6'].map(addScript)).catch(e=>{assets=null;throw e}); // تُحمَّل عند الحاجة فقط
 $('bExport').onclick=doExport;$('bExport').onpointerenter=()=>loadAssets().catch(()=>{});
 const NA='http://schemas.openxmlformats.org/drawingml/2006/main',NP='http://schemas.openxmlformats.org/presentationml/2006/main';
 const clean=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g,'');
